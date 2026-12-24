@@ -1,0 +1,19 @@
+---
+- name: Deploy DevOps Production Stack
+  hosts: web
+  become: true
+  tasks:
+    - name: Install Docker
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-plugin, git]
+        state: present
+        update_cache: true
+    - name: Enable Docker
+      ansible.builtin.service: {name: docker, state: started, enabled: true}
+    - name: Clone project
+      ansible.builtin.git:
+        repo: "https://github.com/zubairshaan/devops-production-stack.git"
+        dest: /opt/devops-stack
+    - name: Start stack
+      ansible.builtin.command: docker compose up -d --build
+      args: {chdir: /opt/devops-stack}
